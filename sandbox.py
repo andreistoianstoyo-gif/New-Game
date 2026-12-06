@@ -6,6 +6,9 @@ screen = pygame.display.set_mode((2560,1440))
 clock = pygame.time.Clock()
 dt = 0
 running = True
+x = 0
+y =0
+is_moving = False
 
 player_image = pygame.image.load("assets/player.png")
 player_rect = pygame.Surface.get_rect(player_image)
@@ -27,17 +30,30 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    
+    old_x = x
+    old_y = y
+
     keys = pygame.key.get_pressed()
     if keys[pygame.K_ESCAPE]:
         running = False
+    if keys[pygame.K_w]:
+        y -= 100 * dt
+        is_moving = True
+    if keys[pygame.K_s]:
+        y += 100 * dt
+        is_moving = True
+    if keys[pygame.K_d]:
+        x += 100 * dt
+        is_moving = True
+    if keys[pygame.K_a]:
+        x -= 100 * dt
+        is_moving = True
 
+    if x == old_x or y == old_y:
+        is_moving == False
     screen.fill((200,20,20))
     
-    screen.blit(player_1_image,player_rect.move(300,300))
-    screen.blit(player_2_image,player_rect.move(400,300))
-    screen.blit(player_3_image,player_rect.move(500,300))
-    screen.blit(player_4_image,player_rect.move(600,300))
+    
 
     timer += dt
     if timer > 0.25:
@@ -47,11 +63,17 @@ while running:
             index_idle = 0
         index_run += 1
         if index_run == len(frames):
-            index_run = 4  
-            
+            index_run = 4 
 
-    screen.blit(frames[index_idle],(300,500))
-    screen.blit(frames[index_run],(600,500))
+    
+    if is_moving:
+        screen.blit(frames[index_run],(x,y))
+    else:
+        screen.blit(frames[index_idle],(300,300))
+    
+    #pygame.draw.rect(screen,"blue",(x,y,100,100))
+    
+    
     pygame.display.flip()
     dt = clock.tick(60)/1000
 pygame.quit()   
