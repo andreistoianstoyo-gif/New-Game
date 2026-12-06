@@ -6,16 +6,10 @@ screen = pygame.display.set_mode((2560,1440))
 clock = pygame.time.Clock()
 dt = 0
 running = True
-x = 0
-y =0
 is_moving = False
+is_turning_left = False
 
-player_image = pygame.image.load("assets/player.png")
-player_rect = pygame.Surface.get_rect(player_image)
-player_1_image = pygame.transform.scale_by(pygame.Surface.subsurface(player_image,(0,0,16,16)),4)
-player_2_image = pygame.transform.scale_by(pygame.Surface.subsurface(player_image,(16,0,16,16)),4)
-player_3_image = pygame.transform.scale_by(pygame.Surface.subsurface(player_image,(32,0,16,16)),4)
-player_4_image = pygame.transform.scale_by(pygame.Surface.subsurface(player_image,(48,0,16,16)),4)
+player_pos = pygame.math.Vector2(screen.get_width()/2,screen.get_height()/2)
 
 frames = []
 for i in pygame.image.load_animation("assets/player.gif"):
@@ -30,27 +24,29 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    old_x = x
-    old_y = y
+    direction = pygame.math.Vector2(0,0)
 
+    is_moving= False
     keys = pygame.key.get_pressed()
     if keys[pygame.K_ESCAPE]:
         running = False
     if keys[pygame.K_w]:
-        y -= 100 * dt
-        is_moving = True
+        direction.y -= 1
     if keys[pygame.K_s]:
-        y += 100 * dt
-        is_moving = True
+        direction.y += 1
     if keys[pygame.K_d]:
-        x += 100 * dt
-        is_moving = True
+        direction.x += 1
+        is_turning_left = False
     if keys[pygame.K_a]:
-        x -= 100 * dt
-        is_moving = True
+        direction.x -= 1
+        is_turning_left = True
 
-    if x == old_x or y == old_y:
-        is_moving == False
+    if direction.length()>0:
+        direction.normalize_ip()
+        is_moving = True
+        player_pos += direction * 250 * dt
+
+    
     screen.fill((200,20,20))
     
     
@@ -67,12 +63,10 @@ while running:
 
     
     if is_moving:
-        screen.blit(frames[index_run],(x,y))
+        screen.blit((pygame.transform.flip(frames[index_run],is_turning_left,False)),(player_pos.x,player_pos.y))
+           
     else:
-        screen.blit(frames[index_idle],(300,300))
-    
-    #pygame.draw.rect(screen,"blue",(x,y,100,100))
-    
+        screen.blit((pygame.transform.flip(frames[index_idle],is_turning_left,False)),(player_pos.x,player_pos.y))
     
     pygame.display.flip()
     dt = clock.tick(60)/1000
