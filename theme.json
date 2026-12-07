@@ -1,0 +1,46 @@
+{
+    "#hud_panel":{
+        "colours":{
+            "dark_bg": "#00000000",
+            "normal_border": "#00000000"
+        },
+        "misc":{
+            "border_width": "0",
+            "shadow_width": "0"
+        }
+    },
+
+    "#gold_label":{
+        "colours":{
+            "normal_text": "#FFD700"
+        },
+        "font":{
+            "name": "pixel_font",
+            "size": "24",
+            "regular_path": "assets/fonts/font.tff"
+        }
+    },
+    "#shop_panel":{
+        "images":{
+            "background_image":{
+                "path": "assets/shop_bg.png"
+            }
+        },
+        "misc": {
+            "border_width":"0",
+            "shadow_width":"0"
+        }
+    },
+    "#x_button":{
+        "colours": {
+            "normal_bg":"#8B0000",
+            "hovered_bg":"#B22222",
+            "active_bg":"#5A0000",
+            "normal_text":"#FFFFFF"
+        },
+        "misc":{
+            "border_width": "2",
+            "shadow_width": "0"
+        }
+    }
+}
