@@ -12,13 +12,16 @@ running = True
 is_moving = False
 is_turning_left = False
 
-gold = 30
+gold = 500
 wait_timer = 0
 
 player_pos = pygame.math.Vector2(screen.get_width()/2,screen.get_height()/2)
+
+
+
 ##########################################
 ##########################################
-manager = pygame_gui.UIManager((WIDTH,HEIGHT))
+manager = pygame_gui.UIManager((WIDTH,HEIGHT),"theme.json")
 
 
 coin_surface_1 = pygame.transform.scale_by(pygame.image.load("assets/coin.png").convert_alpha(),2)
@@ -26,45 +29,67 @@ coin_surface_1 = pygame.transform.scale_by(pygame.image.load("assets/coin.png").
 Text = pygame_gui.elements.UITextBox(
     html_text="NOT ENOUGH",
     relative_rect=pygame.Rect((WIDTH//2,100),(200,200)),
+    object_id="#Text",
 )
 
 hud_panel = pygame_gui.elements.UIPanel(
-    relative_rect=pygame.Rect((20,20),(220,50)),
-    
+    relative_rect=pygame.Rect((20,20),(220,48)),
+    object_id="#hud_panel",
 )
 
 gold_label = pygame_gui.elements.UILabel(
-    pygame.Rect((32,0),(200,40)),
+    pygame.Rect((10,10),(200,40)),
     text=f"Gold: {gold}",
     container=hud_panel,
+    object_id="#gold_label",
 )
 
 coin = pygame_gui.elements.UIImage(
-    pygame.Rect((0,0),(32,32)),
+    pygame.Rect((0,0),(48,48)),
     image_surface=coin_surface_1,
-    container=hud_panel
+    container=hud_panel,
+    object_id="#coin",
 )
 
 hello_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect((WIDTH//2,HEIGHT/2 - 100),(100,50)),
     text = "Shop",
-    manager=manager
-)
-shop_panel = pygame_gui.elements.UIPanel(
-    relative_rect=pygame.Rect(WIDTH//2,HEIGHT//2,500,200),
     manager=manager,
+    object_id="#hello_button",
+)
+shop_rect = pygame.Rect(0,0,450,612)
+shop_rect.center = (WIDTH//2,HEIGHT//2)
+shop_panel = pygame_gui.elements.UIPanel(
+    relative_rect=shop_rect,
+    manager=manager,
+    object_id="#shop_panel",
+    visible=False
+)
+
+raw_shop_bg = pygame.image.load("assets/shop_bg.png").convert_alpha()
+shop_bg_surface = pygame.transform.scale_by(raw_shop_bg,3)
+
+eye_iris_surface = pygame.transform.scale_by(pygame.image.load("assets/iris.png").convert_alpha(),3)
+pupil_surface = pygame.transform.scale_by(pygame.image.load("assets/pupil.png").convert_alpha(),3)
+
+shop_bg_image = pygame_gui.elements.UIImage(
+    relative_rect=pygame.Rect((0,0),(450,612)),
+    image_surface=shop_bg_surface,
+    manager=manager,
+    container=shop_panel
 )
 x_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect((450,5),(40,40)),
-    text = "X",
+    relative_rect=pygame.Rect((306,30),(115,60)),
+    text = "",
     manager=manager,
     container=shop_panel,
+    object_id="#x_button",
 )
 buy_button = pygame_gui.elements.UIButton(
-    pygame.Rect((100,100),(100,100)),
+    pygame.Rect((900,100),(100,100)),
     text="Buy",
     manager=manager,
-    container=shop_panel,
+    object_id="#buy_button",
 )
 shop_panel.hide()
 Text.hide()
@@ -157,6 +182,24 @@ while running:
            
     else:
         screen.blit((pygame.transform.flip(frames[index_idle],is_turning_left,False)),(player_pos.x,player_pos.y))
+
+    if shop_panel.visible:
+        eye_center = pygame.math.Vector2(shop_panel.rect.x + 360, shop_panel.rect.y + 63)
+
+        iris_rect = eye_iris_surface.get_rect(center = eye_center)
+        screen.blit(eye_iris_surface,iris_rect)
+
+        mouse_pos = pygame.math.Vector2(pygame.mouse.get_pos())
+        offset = (mouse_pos - eye_center) * 0.035
+        offset.x = max(-100,min(100,offset.x))
+        offset.y = max(-100,min(100,offset.y))
+
+        snap_x = round(offset.x/2) * 3
+        snap_y = round(offset.y/2) * 3
+
+        pupil_rect = pupil_surface.get_rect(center=(eye_center.x + snap_x,eye_center.y + snap_y))
+        screen.blit(pupil_surface,pupil_rect)
+
     manager.draw_ui(screen)
     pygame.display.flip()
     dt = clock.tick(60)/1000

@@ -16,15 +16,14 @@
         },
         "font":{
             "name": "pixel_font",
-            "size": "24",
-            "regular_path": "assets/fonts/font.tff"
+            "size": "32",
+            "regular_path": "assets/fonts/font.ttf"
         }
     },
     "#shop_panel":{
-        "images":{
-            "background_image":{
-                "path": "assets/shop_bg.png"
-            }
+        "colours":{
+            "dark_bg":"#00000000",
+            "normal_border":"#00000000"
         },
         "misc": {
             "border_width":"0",
@@ -33,13 +32,14 @@
     },
     "#x_button":{
         "colours": {
-            "normal_bg":"#8B0000",
-            "hovered_bg":"#B22222",
-            "active_bg":"#5A0000",
-            "normal_text":"#FFFFFF"
+            "normal_bg":"#00000000",
+            "hovered_bg":"#00000000",
+            "active_bg":"#00000000",
+            "normal_border":"#00000000",
+            "normal_text":"#00000000"
         },
         "misc":{
-            "border_width": "2",
+            "border_width": "0",
             "shadow_width": "0"
         }
     }
