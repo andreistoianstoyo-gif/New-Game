@@ -9,6 +9,8 @@ class Player:
         self.is_turning_left = False
         self.player_pos = pygame.math.Vector2(x,y)
         self.speed = 250
+        self.rect = pygame.Rect(x,y,48,48)
+        self.gold = 500
         self.frames = []
         for i in pygame.image.load_animation("assets/player.gif"):
             self.frames.append(pygame.transform.scale_by(i[0],4).convert_alpha())

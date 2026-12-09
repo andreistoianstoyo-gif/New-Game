@@ -5,7 +5,7 @@ import pygame_gui
 WIDTH = 1280
 HEIGHT = 720
 pygame.init()
-screen = pygame.display.set_mode((WIDTH,HEIGHT))
+screen = pygame.display.set_mode((WIDTH,HEIGHT),pygame.SCALED | pygame.FULLSCREEN)
 clock = pygame.time.Clock()
 dt = 0
 running = True
@@ -25,7 +25,11 @@ manager = pygame_gui.UIManager((WIDTH,HEIGHT),"theme.json")
 
 
 coin_surface_1 = pygame.transform.scale_by(pygame.image.load("assets/coin.png").convert_alpha(),2)
-
+button = pygame_gui.elements.UITextBox(
+    html_text="E",
+    relative_rect=pygame.Rect((200,150),(30,30)),
+    object_id="#button",
+)
 Text = pygame_gui.elements.UITextBox(
     html_text="NOT ENOUGH",
     relative_rect=pygame.Rect((WIDTH//2,100),(200,200)),
@@ -56,6 +60,7 @@ hello_button = pygame_gui.elements.UIButton(
     text = "Shop",
     manager=manager,
     object_id="#hello_button",
+    visible=False
 )
 shop_rect = pygame.Rect(0,0,450,612)
 shop_rect.center = (WIDTH//2,HEIGHT//2)
@@ -93,6 +98,7 @@ buy_button = pygame_gui.elements.UIButton(
 )
 shop_panel.hide()
 Text.hide()
+button.hide()
 ##########################################
 ##########################################
 frames = []
@@ -103,15 +109,36 @@ index_idle = 0
 index_run = 4
 timer = 0
 not_enough_coins = False
+
+npc_img = pygame.Surface((100,100))
+npc_img.fill("red")
+npc_rect = pygame.Rect(100,100,100,100)
+
+
+player_rect = pygame.Rect(player_pos.x,player_pos.y,48,48)
+
+
 while running:
-    
+    player_rect.topleft = (player_pos.x,player_pos.y)
+    if npc_rect.colliderect(player_rect):
+        button.show()
+    else:
+        button.hide()
+    keys = pygame.key.get_pressed()
     for event in pygame.event.get():
         manager.process_events(event)
         if event.type == pygame.QUIT:
             running = False
         
+        if npc_rect.colliderect(player_rect) and event.type == pygame.KEYDOWN:
+            if not shop_panel.visible and event.key == pygame.K_e:
+                shop_panel.show()
                 
+            elif shop_panel.visible and event.key == pygame.K_e:
+                shop_panel.hide()
+    
 
+            
         if event.type == pygame_gui.UI_BUTTON_PRESSED:
             if event.ui_element == hello_button:
                if shop_panel.visible:
@@ -142,24 +169,28 @@ while running:
     direction = pygame.math.Vector2(0,0)
 
     is_moving= False
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_ESCAPE]:
-        running = False
-    if keys[pygame.K_w]:
-        direction.y -= 1
-    if keys[pygame.K_s]:
-        direction.y += 1
-    if keys[pygame.K_d]:
-        direction.x += 1
-        is_turning_left = False
-    if keys[pygame.K_a]:
-        direction.x -= 1
-        is_turning_left = True
+    
+    if not shop_panel.visible:
+        if keys[pygame.K_ESCAPE]:
+            running = False
+        if keys[pygame.K_w]:
+            direction.y -= 1
+        if keys[pygame.K_s]:
+            direction.y += 1
+        if keys[pygame.K_d]:
+            direction.x += 1
+            is_turning_left = False
+        if keys[pygame.K_a]:
+            direction.x -= 1
+            is_turning_left = True
 
     if direction.length()>0:
         direction.normalize_ip()
         is_moving = True
         player_pos += direction * 250 * dt
+
+    
+    
 
     
     
@@ -189,17 +220,19 @@ while running:
         iris_rect = eye_iris_surface.get_rect(center = eye_center)
         screen.blit(eye_iris_surface,iris_rect)
 
-        mouse_pos = pygame.math.Vector2(pygame.mouse.get_pos())
-        offset = (mouse_pos - eye_center) * 0.035
-        offset.x = max(-100,min(100,offset.x))
-        offset.y = max(-100,min(100,offset.y))
 
-        snap_x = round(offset.x/2) * 3
-        snap_y = round(offset.y/2) * 3
+        
+        mouse_pos = pygame.math.Vector2(pygame.mouse.get_pos())
+        offset = (mouse_pos - eye_center) * 0.05
+        offset.x = max(-100,min(100,offset.x))
+        offset.y = max(-200,min(100,offset.y))
+
+        snap_x = round(offset.x/3) * 3
+        snap_y = round(offset.y/3) * 3
 
         pupil_rect = pupil_surface.get_rect(center=(eye_center.x + snap_x,eye_center.y + snap_y))
         screen.blit(pupil_surface,pupil_rect)
-
+    screen.blit(npc_img,npc_rect) 
     manager.draw_ui(screen)
     pygame.display.flip()
     dt = clock.tick(60)/1000
