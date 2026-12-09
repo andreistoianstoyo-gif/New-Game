@@ -46,6 +46,9 @@ class Player:
             if self.index_run == len(self.frames):
                 self.index_run = 4 
 
+        self.rect.topleft = (self.player_pos.x, self.player_pos.y)
+
+
     def draw(self,screen):
         if self.is_moving:
             screen.blit((pygame.transform.flip(self.frames[self.index_run],self.is_turning_left,False)),(self.player_pos))     
