@@ -75,6 +75,10 @@ class Shop:
                 self.text.hide()
                 self.not_enough_coins = False
 
+    def cleanup(self):
+        self.shop_panel.kill()
+        self.text.kill()
+
     def draw(self,screen):
         if self.shop_panel.visible:
             self.eye_center = pygame.math.Vector2(self.shop_panel.rect.x + 360, self.shop_panel.rect.y + 63)
@@ -93,6 +97,7 @@ class Shop:
             self.pupil_rect = self.pupil_surface.get_rect(center=(self.eye_center.x + self.snap_x,self.eye_center.y + self.snap_y))
             screen.blit(self.pupil_surface,self.pupil_rect)
 
+
 class LobbyState(BaseState):
     def __init__(self,manager,player,gold_label):
         super().__init__(manager,player)
@@ -101,10 +106,10 @@ class LobbyState(BaseState):
         self.npc_img = pygame.Surface((100,100))
         self.npc_img.fill("red")
         self.npc_rect = pygame.Rect(100,100,100,100)
-
+        self.door_rect = pygame.Rect(1100,300,60,150)
         self.e_prompt = pygame_gui.elements.UITextBox(
             html_text="E",
-            relative_rect=pygame.Rect((200,150),(30,30)),
+            relative_rect=pygame.Rect((0 ,0),(30,30)),
             manager=manager,
             object_id="#button",
         )
@@ -119,8 +124,15 @@ class LobbyState(BaseState):
 
         self.shop.handle_events(event)
 
+        if (self.door_rect.colliderect(self.player.rect) and event.type == pygame.KEYDOWN and event.key == pygame.K_e):
+            from states.Dungeon import Dungeon
+            self.next_state = Dungeon(self.manager, self.player)
+
+
+
     def update(self,dt):
         if self.npc_rect.colliderect(self.player.rect) and not self.shop.shop_panel.visible:
+            self.e_prompt.set_relative_position((self.player.rect.x + 10,self.player.rect.y - 35))
             self.e_prompt.show()
         else:
             self.e_prompt.hide()
@@ -130,7 +142,18 @@ class LobbyState(BaseState):
 
         self.shop.update(dt)
 
+        if self.door_rect.colliderect(self.player.rect):
+            self.e_prompt.set_relative_position((self.player.rect.x + 10,self.player.rect.y - 35))
+            self.e_prompt.show()
+
+    def cleanup(self):
+        self.shop.cleanup()
+        self.e_prompt.kill()
+
     def draw(self,screen):
         screen.blit(self.npc_img,self.npc_rect)
+        pygame.draw.rect(screen,"saddlebrown",self.door_rect)
         self.player.draw(screen)
         self.shop.draw(screen)
+        
+        

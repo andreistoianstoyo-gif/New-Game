@@ -45,6 +45,9 @@ while running:
 
     manager.update(dt)
     current_state.update(dt)
+    if current_state.next_state is not None:
+        current_state.cleanup()
+        current_state = current_state.next_state
 
     screen.fill("black")
     current_state.draw(screen)

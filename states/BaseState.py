@@ -12,5 +12,8 @@ class BaseState:
     def update(self,dt):
         pass
 
+    def cleanup(self):
+        pass
+
     def draw(self,screen):
         pass
