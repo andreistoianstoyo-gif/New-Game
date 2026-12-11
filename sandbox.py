@@ -1,6 +1,7 @@
 import pygame
 from settings import TILE_SIZE
 import pygame_gui
+import json
 
 WIDTH = 1280
 HEIGHT = 720
@@ -16,6 +17,20 @@ gold = 500
 wait_timer = 0
 
 player_pos = pygame.math.Vector2(screen.get_width()/2,screen.get_height()/2)
+
+with open("level_1.json") as f:
+    level_map = json.load(f)["map"]
+walls = []
+
+for row_index,row in enumerate(level_map):
+    for col_index,tile in enumerate(row):
+        if tile == "#":
+            walls.append(pygame.Rect(col_index * 64, row_index * 64,64,64))
+
+print(len(walls))
+
+
+camera_offset = pygame.math.Vector2(0,0)
 
 
 
@@ -115,6 +130,7 @@ npc_img.fill("red")
 npc_rect = pygame.Rect(100,100,100,100)
 
 
+
 player_rect = pygame.Rect(player_pos.x,player_pos.y,48,48)
 
 
@@ -187,15 +203,38 @@ while running:
     if direction.length()>0:
         direction.normalize_ip()
         is_moving = True
-        player_pos += direction * 250 * dt
+
+        player_pos.x += direction.x * 250 * dt
+        player_rect.x = round(player_pos.x)
+        for wall in walls:
+            if player_rect.colliderect(wall):
+                if direction.x >0:
+                    player_rect.right = wall.left
+                elif direction.x <0:
+                    player_rect.left = wall.right
+                player_pos.x = player_rect.x
+
+        player_pos.y += direction.y * 250 * dt
+        player_rect.y = round(player_pos.y)
+        for wall in walls:
+            if player_rect.colliderect(wall):
+                if direction.y > 0:
+                    player_rect.bottom = wall.top
+                elif direction.y < 0:
+                    player_rect.top = wall.bottom
+                player_pos.y = player_rect.y
 
     
-    
+    camera_offset.x = player_pos.x - WIDTH//2
+    camera_offset.y = player_pos.y - HEIGHT//2
+
 
     
     
     screen.fill("black")
     
+    for wall in walls:
+        pygame.draw.rect(screen,"gray",wall.move(-camera_offset.x,-camera_offset.y))
 
     timer += dt
     if timer > 0.25:
@@ -209,10 +248,10 @@ while running:
 
     
     if is_moving:
-        screen.blit((pygame.transform.flip(frames[index_run],is_turning_left,False)),(player_pos.x,player_pos.y))
+        screen.blit((pygame.transform.flip(frames[index_run],is_turning_left,False)),(player_pos.x  - camera_offset.x,player_pos.y - camera_offset.y))
            
     else:
-        screen.blit((pygame.transform.flip(frames[index_idle],is_turning_left,False)),(player_pos.x,player_pos.y))
+        screen.blit((pygame.transform.flip(frames[index_idle],is_turning_left,False)),(player_pos.x - camera_offset.x,player_pos.y - camera_offset.y))
 
     if shop_panel.visible:
         eye_center = pygame.math.Vector2(shop_panel.rect.x + 360, shop_panel.rect.y + 63)
@@ -232,7 +271,7 @@ while running:
 
         pupil_rect = pupil_surface.get_rect(center=(eye_center.x + snap_x,eye_center.y + snap_y))
         screen.blit(pupil_surface,pupil_rect)
-    screen.blit(npc_img,npc_rect) 
+    screen.blit(npc_img,npc_rect.move(-camera_offset.x,-camera_offset.y)) 
     manager.draw_ui(screen)
     pygame.display.flip()
     dt = clock.tick(60)/1000
