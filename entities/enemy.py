@@ -6,6 +6,8 @@ class Enemy:
         self.rect = pygame.Rect(x,y,48,48)
         self.speed = 120
         self.detection_radius = 600
+        self.max_hp = 100
+        self.hp = self.max_hp
 
     def update(self,dt,path):
         if len(path) > 1:
@@ -19,4 +21,8 @@ class Enemy:
     def draw(self,screen,camera_offset):
         screen_rect = self.rect.move(-camera_offset.x,-camera_offset.y)
         pygame.draw.rect(screen,"crimson",self.rect.move(-camera_offset.x,-camera_offset.y))
-        pygame.draw.circle(screen,"yellow",screen_rect.center,self.detection_radius,3)
+
+        bar_width = 48
+        hp_ratio = max(0,self.hp/self.max_hp)
+        pygame.draw.rect(screen,"darkred", (screen.rect.x, screen.rect.y - 10, bar_width,6))
+        pygame.draw.rect(screen,"lime",(screen.rect.x,screen.rect.y - 10,bar_width * hp_ratio, 6))
