@@ -24,5 +24,5 @@ class Enemy:
 
         bar_width = 48
         hp_ratio = max(0,self.hp/self.max_hp)
-        pygame.draw.rect(screen,"darkred", (screen.rect.x, screen.rect.y - 10, bar_width,6))
-        pygame.draw.rect(screen,"lime",(screen.rect.x,screen.rect.y - 10,bar_width * hp_ratio, 6))
+        pygame.draw.rect(screen,"darkred", (screen_rect.x, screen_rect.y - 10, bar_width,6))
+        pygame.draw.rect(screen,"lime",(screen_rect.x,screen_rect.y - 10,bar_width * hp_ratio, 6))
