@@ -50,8 +50,13 @@ class Dungeon(BaseState):
         self.player.update(dt,self.walls)
         self.camera_offset.x = self.player.player_pos.x - WIDTH//2
         self.camera_offset.y = self.player.player_pos.y - HEIGHT//2
-        self.path = self.get_path(self.enemies[0].rect.center, self.player.rect.center)
-
+        enemy = self.enemies[0]
+        distance = enemy.pos.distance_to(self.player.player_pos)
+        if distance < enemy.detection_radius:
+            self.path = self.get_path(enemy.rect.center,self.player.rect.center)
+        else:
+            self.path = []
+        enemy.update(dt,self.path)
     def draw(self,screen):
         screen.fill((35,35,35))
         for self.wall in self.walls:
