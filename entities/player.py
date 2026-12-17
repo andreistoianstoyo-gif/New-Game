@@ -16,9 +16,15 @@ class Player:
         self.frames = []
         for i in pygame.image.load_animation("assets/player.gif"):
             self.frames.append(pygame.transform.scale_by(i[0],4).convert_alpha())
+        self.max_hp = 100
+        self.hp = self.max_hp
+        self.damage = 35
+        self.invulnerability_timer = 0
 
 
     def update(self,dt,walls=()):
+        if self.invulnerability_timer > 0:
+            self.invulnerability_timer -= dt
         self.direction = pygame.math.Vector2(0,0)
 
         self.timer += dt
@@ -70,10 +76,15 @@ class Player:
                         self.rect.top = wall.bottom
                     self.player_pos.y = self.rect.y
 
-        
+    def take_damage(self,amount):
+        if self.invulnerability_timer <= 0:
+            self.hp = max(0,self.hp - amount)
+            self.invulnerability_timer = 1.0
 
     def draw(self,screen,camera_offset = (0,0)):
+        if self.invulnerability_timer > 0 and int(self.invulnerability_timer * 10) % 2 == 0:
+            return
         if self.is_moving:
             screen.blit((pygame.transform.flip(self.frames[self.index_run],self.is_turning_left,False)),(self.player_pos - camera_offset))     
         else:
-            screen.blit((pygame.transform.flip(self.frames[self.index_idle],self.is_turning_left,False)),(self.player_pos - camera_offset))
+            screen.blit((pygame.transform.flip(self.frames[self.index_idle],self.is_turning_left,False)),(self.player_pos - camera_offset)) 

@@ -39,6 +39,12 @@ camera_offset = pygame.math.Vector2(0,0)
 manager = pygame_gui.UIManager((WIDTH,HEIGHT),"theme.json")
 
 
+random_slider = pygame_gui.elements.UI2DSlider(
+    relative_rect=pygame.Rect((100,100),(100,100)),
+    start_value_x=
+    manager=manager,
+)
+
 coin_surface_1 = pygame.transform.scale_by(pygame.image.load("assets/coin.png").convert_alpha(),2)
 button = pygame_gui.elements.UITextBox(
     html_text="E",

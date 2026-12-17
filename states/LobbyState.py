@@ -62,6 +62,7 @@ class Shop:
             elif self.shop_panel.visible and event.ui_element == self.buy_button:
                 if self.player.gold >= 50:
                     self.player.gold -= 50
+                    self.player.damage += 15
                     self.gold_label.set_text(f"Gold: {self.player.gold}")
                 else:
                     self.not_enough_coins = True
@@ -114,6 +115,7 @@ class LobbyState(BaseState):
             object_id="#button",
         )
         self.e_prompt.hide()
+        self.gold_label = gold_label
 
     def handle_events(self,event):
         if (self.npc_rect.colliderect(self.player.rect) and event.type == pygame.KEYDOWN and event.key == pygame.K_e):
@@ -126,7 +128,7 @@ class LobbyState(BaseState):
 
         if (self.door_rect.colliderect(self.player.rect) and event.type == pygame.KEYDOWN and event.key == pygame.K_e):
             from states.Dungeon import Dungeon
-            self.next_state = Dungeon(self.manager, self.player)
+            self.next_state = Dungeon(self.manager, self.player,self.gold_label)
 
 
 

@@ -38,8 +38,6 @@ while running:
         manager.process_events(event)
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            running = False
 
         current_state.handle_events(event)
 
