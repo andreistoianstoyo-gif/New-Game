@@ -2,44 +2,52 @@ import pygame
 import json
 from settings import WIDTH,HEIGHT
 
+def load_sprite(path,frame_w = 32,frame_h = 32, scale = 2):
+    sprite = pygame.image.load(path).convert_alpha()
+    frames = []
+    number_frames = sprite.get_width() // frame_w
+
+    for i in range(number_frames):
+        frame = sprite.subsurface(pygame.Rect(i * frame_w, 0, frame_w,frame_h))
+        frames.append(pygame.transform.scale_by(frame,scale))
+
+    return frames
+
 class Player:
     def __init__(self,x,y):
-        self.index_run = 4
-        self.index_idle = 0
-        self.timer = 0
-        self.is_moving = False
-        self.is_turning_left = False
         self.player_pos = pygame.math.Vector2(x,y)
         self.speed = 250
         self.rect = pygame.Rect(x,y,48,48)
+
         self.gold = 500
-        self.frames = []
-        for i in pygame.image.load_animation("assets/player.gif"):
-            self.frames.append(pygame.transform.scale_by(i[0],4).convert_alpha())
         self.max_hp = 100
         self.hp = self.max_hp
         self.damage = 35
         self.invulnerability_timer = 0
 
+        self.is_moving = False
+        self.is_turning_left = False
+
+        self.animations = {
+            "idle": load_sprite("assets/player_idle.png",scale=2),
+            "run" : load_sprite("assets/player_run.png",scale=2)
+        }
+
+        self.animations_speed = {"idle":5,"run":10,}
+        self.state = "idle"
+        self.frame_index = 0.0
+
+        self.shadow = pygame.Surface((36,12),pygame.SRCALPHA)
+        pygame.draw.ellipse(self.shadow,(0,0,0,95), self.shadow.get_rect())
 
     def update(self,dt,walls=()):
         if self.invulnerability_timer > 0:
             self.invulnerability_timer -= dt
+        
         self.direction = pygame.math.Vector2(0,0)
-
-        self.timer += dt
-        if self.timer > 0.25:
-            self.timer = 0 
-            self.index_idle +=1
-            if self.index_idle == len(self.frames[:4]):
-                self.index_idle = 0
-            self.index_run += 1
-            if self.index_run == len(self.frames):
-                self.index_run = 4 
-
         self.rect.topleft = (self.player_pos.x, self.player_pos.y)
-
         self.is_moving= False
+
         keys = pygame.key.get_pressed()
         if keys[pygame.K_w]:
             self.direction.y -= 1
@@ -76,6 +84,14 @@ class Player:
                         self.rect.top = wall.bottom
                     self.player_pos.y = self.rect.y
 
+        new_state = "run" if self.is_moving else "idle":
+        if new_state != self.state:
+            self.state = new_state
+            self.frame_index = 0.0
+
+        frames = self.animations[self.state]
+        self.frame_index = (self.frame_index + self.animations_speed[self.state] * dt) % len(frames)
+
     def take_damage(self,amount):
         if self.invulnerability_timer <= 0:
             self.hp = max(0,self.hp - amount)
@@ -84,7 +100,13 @@ class Player:
     def draw(self,screen,camera_offset = (0,0)):
         if self.invulnerability_timer > 0 and int(self.invulnerability_timer * 10) % 2 == 0:
             return
-        if self.is_moving:
-            screen.blit((pygame.transform.flip(self.frames[self.index_run],self.is_turning_left,False)),(self.player_pos - camera_offset))     
-        else:
-            screen.blit((pygame.transform.flip(self.frames[self.index_idle],self.is_turning_left,False)),(self.player_pos - camera_offset)) 
+
+        frame = self.animations[self.state][int(self.frame_index)]
+        if self.is_turning_left:
+            frame = pygame.transform.flip(frame,True,False)
+
+        foot_x = self.rect.centerx - camera_offset[0]
+        foot_y = self.rect.bottom - camera_offset[1]
+
+        screen.blit(self.shadow,self.shadow.get_rect(center = (foot_x,foot_y - 2)))
+        screen.blit(frame,frame.get_rect(midbottom =(foot_x,foot_y)))
