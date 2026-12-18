@@ -96,7 +96,7 @@ class Dungeon(BaseState):
                     self.gold_label.set_text(f"Gold:{self.player.gold}")
                 messages.append(f"+{amount} Gold")
             elif item == "flask":
-                self.player.hp == min(self.player.max_hp, self.player.hp + 30)
+                self.player.hp = min(self.player.max_hp, self.player.hp + 30)
                 messages.append("+30 HP (Flask)")
             elif item == "weapon":
                 self.player.damage += 10
@@ -187,9 +187,10 @@ class Dungeon(BaseState):
 
         self.weapon.update(dt)
         if self.weapon.is_spinning:
+            player_center = pygame.math.Vector2(self.player.rect.center)
             for enemy in self.enemies:
                 enemy_pos = pygame.math.Vector2(enemy.rect.center)
-                if enemy_pos.distance_to(self.player.player_pos) < self.weapon.spin_range:
+                if enemy_pos.distance_to(player_center) < self.weapon.spin_range:
                     if self.weapon.can_hit(enemy):
                         enemy.hp -= self.player.damage
 
@@ -197,7 +198,7 @@ class Dungeon(BaseState):
 
             for container in self.containers:
                 if not container.opened and container.is_breakable:
-                    if container.pos.distance_to(self.player.player_pos) < self.weapon.spin_range:
+                    if container.pos.distance_to(player_center) < self.weapon.spin_range:
                         if self.weapon.can_hit(container):
                             container.hp -= 1
                             if container.hp <=0:
@@ -219,7 +220,7 @@ class Dungeon(BaseState):
                     screen.blit(prompt,(container.rect.centerx - self.camera_offset.x - 14, container.rect.top - self.camera_offset.y - 26))
 
         self.player.draw(screen,self.camera_offset)
-        self.weapon.draw(screen,self.player.player_pos,self.camera_offset)
+        self.weapon.draw(screen, pygame.math.Vector2(self.player.rect.center), self.camera_offset)
 
         if self.attack_timer > 0.1:
             center = pygame.math.Vector2(self.player.rect.center) - self.camera_offset

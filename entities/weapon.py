@@ -15,7 +15,7 @@ class Weapon:
 
         self.angle = 0.0
         self.orbit_radius = 42
-        self.spin_range = 95
+        self.spin_range = 150
 
         self.is_spinning = False
         self.spin_progress = 0.0
@@ -35,8 +35,8 @@ class Weapon:
         target_id = id(target)
         if target_id not in self.hit_target:
             self.hit_target.add(target_id)
-            return False
-        return True
+            return True
+        return False
 
     def update(self,dt):
         if self.cooldown > 0:
@@ -62,7 +62,7 @@ class Weapon:
 
         rad = math.radians(self.angle)
         weapon_x = center_x + math.cos(rad) * self.orbit_radius
-        weapon_y = center_y + math.sin(rad) * self.orbit_radius
+        weapon_y = center_y - math.sin(rad) * self.orbit_radius
 
         rotated = pygame.transform.rotate(self.base_image, self.angle -45)
         rect = rotated.get_rect(center = (weapon_x,weapon_y))

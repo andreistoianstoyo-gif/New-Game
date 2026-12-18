@@ -84,7 +84,7 @@ class Player:
                         self.rect.top = wall.bottom
                     self.player_pos.y = self.rect.y
 
-        new_state = "run" if self.is_moving else "idle":
+        new_state = "run" if self.is_moving else "idle"
         if new_state != self.state:
             self.state = new_state
             self.frame_index = 0.0
