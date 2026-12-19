@@ -147,8 +147,11 @@ class Dungeon(BaseState):
                         if container.hp <= 0:
                             self.open_container(container)
 
-        if not self.paused and event.type == pygame.KEYDOWN and event.key == pygame.K_q:
-            self.weapon.start_spin()
+        if not self.paused and event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            player_screen_pos = pygame.math.Vector2(self.player.rect.center) - self.camera_offset
+            mouse_pos = pygame.mouse.get_pos()
+            if self.weapon.start_attack(player_screen_pos, mouse_pos):
+                self.player.is_turning_left = mouse_pos[0] < player_screen_pos.x
 
         if not self.paused and event.type == pygame.KEYDOWN and event.key == pygame.K_e:
             for container in self.containers:
@@ -186,24 +189,31 @@ class Dungeon(BaseState):
                 self.next_state = LobbyState(self.manager,self.player,self.gold_label)
 
         self.weapon.update(dt)
-        if self.weapon.is_spinning:
-            player_center = pygame.math.Vector2(self.player.rect.center)
+        if self.weapon.hit_is_active():
+            hit_center = self.weapon.hit_get_center(pygame.math.Vector2(self.player.rect.center))
+
+            alive_enemies = []
             for enemy in self.enemies:
                 enemy_pos = pygame.math.Vector2(enemy.rect.center)
-                if enemy_pos.distance_to(player_center) < self.weapon.spin_range:
+                if enemy_pos.distance_to(hit_center) < self.weapon.hit_radius:
                     if self.weapon.can_hit(enemy):
                         enemy.hp -= self.player.damage
 
-            self.enemies = [e for e in self.enemies if e.hp > 0]
+                if enemy.hp > 0:
+                    alive_enemies.append(enemy)
+                else:
+                    self.player.gold += 25
+                    if self.gold_label:
+                        self.gold_label.set_text(f"Gold:{self.player.gold}")
+            self.enemies = alive_enemies
 
             for container in self.containers:
                 if not container.opened and container.is_breakable:
-                    if container.pos.distance_to(player_center) < self.weapon.spin_range:
-                        if self.weapon.can_hit(container):
-                            container.hp -= 1
-                            if container.hp <=0:
-                                self.open_container(container)
-
+                 if container.pos.distance_to(hit_center) < self.weapon.hit_radius:
+                     if self.weapon.can_hit(container):
+                         container.hp -= 1
+                         if container.hp <= 0:
+                             self.open_container(container)
     def cleanup(self):
         self.pause_panel.kill()
 
@@ -220,7 +230,7 @@ class Dungeon(BaseState):
                     screen.blit(prompt,(container.rect.centerx - self.camera_offset.x - 14, container.rect.top - self.camera_offset.y - 26))
 
         self.player.draw(screen,self.camera_offset)
-        self.weapon.draw(screen, pygame.math.Vector2(self.player.rect.center), self.camera_offset)
+        self.weapon.draw(screen, pygame.math.Vector2(self.player.rect.center), self.camera_offset,self.player.is_turning_left)
 
         if self.attack_timer > 0.1:
             center = pygame.math.Vector2(self.player.rect.center) - self.camera_offset
